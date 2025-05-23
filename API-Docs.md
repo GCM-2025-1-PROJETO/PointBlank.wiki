@@ -24,23 +24,45 @@ balance | Double | Saldo atual da conta
 <hr>
 <h2>Teste de Fluxo Completo (Smoke Test)</h2>
 <p>Siga os passos abaixo para validar todo o ciclo de vida de uma conta em menos de um minuto.</p>
-<pre><code class="language-bash"># 1. Criar duas contas
-ACC1=$(curl -s -X POST http://localhost:8080/accounts/request | jq '.id')
-ACC2=$(curl -s -X POST http://localhost:8080/accounts/request | jq '.id')
+<pre><code class="language-bash">
 
-echo "ACC1=$ACC1  ACC2=$ACC2"
+# 1. Criar contas
+## 1.1. Criar conta normal
+ACC1=$(curl -X POST http://localhost:8080/accounts/request \
+     -H "Content-Type: application/json" \
+     -d '{"type":"normal"}')
 
-# 2. Creditar R$100,00 na conta 1
-curl -X PUT "http://localhost:8080/accounts/$ACC1/credit?amount=100"
+## 1.2. Criar conta bônus
+ACC2=$(curl -X POST http://localhost:8080/accounts/request \
+     -H "Content-Type: application/json" \
+     -d '{"type":"bonus"}')
 
-# 3. Transferir R$40,00 da conta 1 para a conta 2
+## 1.3. Criar conta poupança
+ACC3=$(curl -X POST http://localhost:8080/accounts/request \
+     -H "Content-Type: application/json" \
+     -d '{"type":"poupanca"}')
+
+echo "ACC1=$ACC1  ACC2=$ACC2  ACC3=$ACC3"
+
+# 2. Creditar R$110,00 na conta 1 e R$200,00 na conta 3
+curl -X PUT "http://localhost:8080/accounts/$ACC1/credit?amount=110"
+curl -X PUT "http://localhost:8080/accounts/$ACC3/credit?amount=200"
+
+# 3. Debitar R$10,00 na conta 1
+curl -X PUT "http://localhost:8080/accounts/$ACC1/debit?amount=10"
+
+# 4. Transferir R$40,00 da conta 1 para a conta 2
 curl -X PUT http://localhost:8080/accounts/transfer \
      -H "Content-Type: application/json" \
      -d '{"originAccountNumber":'"$ACC1"',"targetAccountNumber":'"$ACC2"',"amount":40}'
 
-# 4. Verificar saldos
+# 5. Render 10.5% na poupança
+curl -X PUT "http://localhost:8080/accounts/$ACC3/credit?tax=10.5"
+
+# 6. Verificar saldos
 curl -X GET http://localhost:8080/accounts/$ACC1/balance  # Esperado: 60
 curl -X GET http://localhost:8080/accounts/$ACC2/balance  # Esperado: 40
+curl -X GET http://localhost:8080/accounts/$ACC3/balance  # Esperado: 211
 </code></pre>
 <p>Caso deseje testar cenários de erro:</p>
 <ul>
