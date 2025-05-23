@@ -57,7 +57,7 @@ curl -X PUT http://localhost:8080/accounts/transfer \
      -d '{"originAccountNumber":'"$ACC1"',"targetAccountNumber":'"$ACC2"',"amount":40}'
 
 # 5. Render 10.5% na poupança
-curl -X PUT "http://localhost:8080/accounts/$ACC3/credit?tax=10.5"
+curl -X PUT "http://localhost:8080/accounts/render-juros"
 
 # 6. Verificar saldos
 curl -X GET http://localhost:8080/accounts/$ACC1/balance  # Esperado: 60
