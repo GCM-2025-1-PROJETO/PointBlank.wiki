@@ -76,6 +76,8 @@ Com o container em execução, a API do sistema PointBlank estará acessível em
 
 `http://localhost:8080`
 
+Você pode conferir a nossa documentação em: [API DOCS](https://github.com/GCM-2025-1-PROJETO/PointBlank/wiki/API-Docs)
+
 ---
 
 > Este projeto tem caráter acadêmico e visa aplicar os conceitos de controle de versão, automação e processos de mudanças no ciclo de vida de software.
